@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 
 from . import config
 from .store import Store
@@ -19,6 +20,14 @@ app = FastAPI(
                 "call transcripts and purchased maritime market data.",
     version="0.1.0",
 )
+
+_STATIC_DIR = Path(__file__).parent / "static"
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def dashboard() -> str:
+    """Single-file demo dashboard (no build step; talks to the JSON API)."""
+    return (_STATIC_DIR / "index.html").read_text(encoding="utf-8")
 
 
 def _store() -> Store:

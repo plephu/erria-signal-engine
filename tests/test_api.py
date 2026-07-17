@@ -23,3 +23,11 @@ def test_api_serves_pipeline_output(pipeline_db, monkeypatch):
 
     assert client.get("/leads/LEAD-999").status_code == 404
     assert client.get("/stats").json()["documents"] == 5
+
+
+def test_dashboard_served_at_root():
+    client = TestClient(api_module.app)
+    res = client.get("/")
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/html")
+    assert "Erria Signal Engine" in res.text

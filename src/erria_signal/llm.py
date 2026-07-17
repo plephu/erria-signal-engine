@@ -105,7 +105,7 @@ class ClaudeBackend:
 # --------------------------------------------------------------------------
 
 _COMPANY_RE = re.compile(
-    r"\b([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3}\s+"
+    r"\b([A-Z][\w&'-]*(?:\s+[A-Z][\w&'-]*){0,3}\s+"
     r"(?:Shipping|Lines|Carriers|Maritime|Logistics|Freight)"
     r"(?:\s+(?:A/S|Pte\s+Ltd|Ltd|JSC|Co\.?|Inc\.?))?)"
 )

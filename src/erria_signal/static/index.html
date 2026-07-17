@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erria Signal Engine — Lead Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page:        #f9f9f7;
+    --surface:     #fcfcfb;
+    --ink:         #0b0b0b;
+    --ink-2:       #52514e;
+    --muted:       #898781;
+    --grid:        #e1e0d9;
+    --baseline:    #c3c2b7;
+    --border:      rgba(11,11,11,0.10);
+    --ecs:         #2a78d6;   /* categorical slot 1 (blue) */
+    --mermaid:     #1baf7a;   /* categorical slot 2 (aqua) */
+    --seq:         #2a78d6;   /* sequential hue for score magnitude */
+    --seq-track:   #e1e0d9;
+    --good:        #0ca30c;
+    --warning:     #fab219;
+    --critical:    #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page:      #0d0d0d;
+      --surface:   #1a1a19;
+      --ink:       #ffffff;
+      --ink-2:     #c3c2b7;
+      --muted:     #898781;
+      --grid:      #2c2c2a;
+      --baseline:  #383835;
+      --border:    rgba(255,255,255,0.10);
+      --ecs:       #3987e5;
+      --mermaid:   #199e70;
+      --seq:       #3987e5;
+      --seq-track: #2c2c2a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 20px 28px 0; max-width: 1100px; margin: 0 auto; flex-wrap: wrap;
+  }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-2); font-size: 13px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 28px 48px; }
+  h2 { font-size: 15px; margin: 28px 0 12px; }
+
+  /* stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+  .tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .tile .v { font-size: 24px; font-weight: 650; }
+  .tile .k { color: var(--ink-2); font-size: 12px; }
+
+  /* lead cards */
+  .lead {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 12px;
+  }
+  .lead-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .lead-name { font-size: 16px; font-weight: 650; margin-right: auto; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--ink-2);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .chip {
+    font-size: 12px; color: var(--ink-2); background: transparent;
+    border: 1px dashed var(--baseline); border-radius: 999px; padding: 2px 10px;
+  }
+  .scorewrap { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+  .scorenum { font-size: 20px; font-weight: 650; min-width: 34px; text-align: right; }
+  .scorebar { flex: 1; height: 6px; background: var(--seq-track); border-radius: 4px; overflow: hidden; }
+  .scorebar > span { display: block; height: 100%; background: var(--seq); border-radius: 4px; }
+  .lead p { margin: 10px 0 0; color: var(--ink-2); }
+  .lead .action { color: var(--ink); font-weight: 550; }
+  details.evidence { margin-top: 10px; }
+  details.evidence summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+  .ev { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--grid); font-size: 13px; }
+  .ev:first-of-type { margin-top: 8px; }
+  .ev .src {
+    flex: 0 0 auto; font-size: 11px; font-weight: 650; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted); min-width: 86px;
+  }
+  .ev .ref { color: var(--muted); font-size: 12px; min-width: 74px; font-variant-numeric: tabular-nums; }
+
+  /* tabs + tables */
+  .tabbar { display: flex; gap: 6px; border-bottom: 1px solid var(--grid); margin-bottom: 0; }
+  .tabbar button {
+    appearance: none; background: none; border: none; border-bottom: 2px solid transparent;
+    padding: 8px 12px; font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer;
+  }
+  .tabbar button.active { color: var(--ink); font-weight: 650; border-bottom-color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tablewrap { overflow-x: auto; border-radius: 10px; }
+  th, td { text-align: left; padding: 8px 12px; font-size: 13px; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--grid); }
+  td { border-bottom: 1px solid var(--grid); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+  td.num { font-variant-numeric: tabular-nums; }
+  .verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; }
+  .quote { color: var(--ink-2); font-style: italic; }
+  code.m { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink-2); }
+
+  /* empty state */
+  .empty {
+    background: var(--surface); border: 1px dashed var(--baseline); border-radius: 12px;
+    padding: 28px; text-align: center; color: var(--ink-2); margin-top: 24px;
+  }
+  .empty code { font-family: ui-monospace, Consolas, monospace; color: var(--ink); }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 28px 32px; color: var(--muted); font-size: 12px; }
+  a { color: var(--seq); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Erria Signal Engine</h1>
+    <div class="sub">AI-driven top-of-funnel leads — public market signal ⨝ private relationship data · PoC</div>
+  </div>
+  <div class="sub" id="meta"></div>
+</header>
+
+<main>
+  <section class="tiles" id="tiles" hidden></section>
+
+  <div class="empty" id="empty" hidden>
+    <p><strong>No pipeline output yet.</strong></p>
+    <p>Run <code>python -m erria_signal.pipeline --mock</code> (offline) or set
+       <code>ANTHROPIC_API_KEY</code> and drop <code>--mock</code>, then refresh this page.</p>
+  </div>
+
+  <section id="leads-section" hidden>
+    <h2>Qualified leads</h2>
+    <div id="leads"></div>
+  </section>
+
+  <section id="detail-section" hidden>
+    <h2>Under the hood</h2>
+    <div class="tabbar" id="tabbar">
+      <button data-tab="resolutions" class="active">Entity resolution audit</button>
+      <button data-tab="signals">Extracted signals</button>
+      <button data-tab="companies">Company registry</button>
+    </div>
+    <div class="tablewrap"><div id="tab-resolutions"></div></div>
+    <div class="tablewrap"><div id="tab-signals" hidden></div></div>
+    <div class="tablewrap"><div id="tab-companies" hidden></div></div>
+  </section>
+</main>
+
+<footer>
+  Every match decision and lead is evidence-backed and auditable — see
+  <a href="/docs">/docs</a> for the raw API.
+</footer>
+
+<script>
+"use strict";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const BU = {
+  ECS:     { label: "ECS · Container Services", cssVar: "var(--ecs)" },
+  Mermaid: { label: "Mermaid · Maritime Services", cssVar: "var(--mermaid)" },
+};
+
+const VERDICT = {
+  match:     { icon: "✓", color: "var(--good)",    label: "match" },
+  uncertain: { icon: "△", color: "var(--warning)", label: "uncertain" },
+  no_match:  { icon: "✕", color: "var(--muted)",   label: "no match" },
+};
+
+function srcLabel(ev) {
+  if (ev.source === "market_data") return "market";
+  if (ev.source === "crm") return "crm";
+  if (ev.reference && ev.reference.startsWith("EML")) return "email";
+  if (ev.reference && ev.reference.startsWith("CALL")) return "call";
+  return ev.source;
+}
+
+function renderTiles(stats) {
+  const order = [
+    ["documents", "documents"], ["companies", "companies"],
+    ["market_events", "market events"], ["signals", "signals"],
+    ["resolutions", "ER decisions"], ["leads", "qualified leads"],
+  ];
+  document.getElementById("tiles").innerHTML = order.map(([k, label]) => `
+    <div class="tile"><div class="v">${stats[k] ?? 0}</div><div class="k">${label}</div></div>
+  `).join("");
+}
+
+function renderLeads(leads) {
+  document.getElementById("leads").innerHTML = leads.map((l) => {
+    const bu = BU[l.business_unit] || { label: l.business_unit, cssVar: "var(--muted)" };
+    return `
+    <article class="lead">
+      <div class="lead-top">
+        <span class="lead-name">${esc(l.company_name)}</span>
+        <span class="chip">${esc(l.trigger_type)}</span>
+        <span class="badge"><span class="dot" style="background:${bu.cssVar}"></span>${esc(bu.label)}</span>
+        <span class="scorewrap" title="Lead score ${l.score}/100">
+          <span class="scorebar"><span style="width:${Math.max(0, Math.min(100, l.score))}%"></span></span>
+          <span class="scorenum">${l.score}</span>
+        </span>
+      </div>
+      <p>${esc(l.summary)}</p>
+      <p class="action">→ ${esc(l.recommended_action)}</p>
+      <details class="evidence">
+        <summary>Evidence (${l.evidence.length})</summary>
+        ${l.evidence.map((ev) => `
+          <div class="ev">
+            <span class="src">${esc(srcLabel(ev))}</span>
+            <span class="ref">${esc(ev.reference)}</span>
+            <span>${esc(ev.detail)}</span>
+          </div>`).join("")}
+      </details>
+    </article>`;
+  }).join("");
+}
+
+function renderResolutions(rows, companyById) {
+  document.getElementById("tab-resolutions").innerHTML = `
+  <table>
+    <thead><tr><th>Mention</th><th>Kind</th><th>Verdict</th><th>Canonical company</th>
+      <th>Conf.</th><th>Method</th><th>Rationale</th></tr></thead>
+    <tbody>${rows.map((r) => {
+      const v = VERDICT[r.verdict] || { icon: "•", color: "var(--muted)", label: r.verdict };
+      const company = r.canonical_company_id
+        ? (companyById[r.canonical_company_id] || r.canonical_company_id) : "—";
+      return `<tr>
+        <td>${esc(r.mention)}</td>
+        <td><code class="m">${esc(r.kind)}</code></td>
+        <td><span class="verdict"><span style="color:${v.color}">${v.icon}</span>${esc(v.label)}</span></td>
+        <td>${esc(company)}</td>
+        <td class="num">${Number(r.confidence).toFixed(2)}</td>
+        <td><code class="m">${esc(r.method)}</code></td>
+        <td class="quote">${esc(r.rationale)}</td>
+      </tr>`;
+    }).join("")}</tbody>
+  </table>`;
+}
+
+function renderSignals(rows) {
+  document.getElementById("tab-signals").innerHTML = `
+  <table>
+    <thead><tr><th>Document</th><th>Signal type</th><th>Evidence quote</th><th>Conf.</th></tr></thead>
+    <tbody>${rows.map((s) => `
+      <tr>
+        <td><code class="m">${esc(s.document_id)}</code></td>
+        <td>${esc(s.signal_type)}</td>
+        <td class="quote">“${esc(s.quote)}”</td>
+        <td class="num">${Number(s.confidence).toFixed(2)}</td>
+      </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+function renderCompanies(rows) {
+  document.getElementById("tab-companies").innerHTML = `
+  <table>
+    <thead><tr><th>Company</th><th>Aliases</th><th>Domains</th><th>Country</th>
+      <th>CRM</th><th>Relationship</th></tr></thead>
+    <tbody>${rows.map((c) => `
+      <tr>
+        <td>${esc(c.name)}</td>
+        <td>${esc((c.aliases || []).join(", ")) || "—"}</td>
+        <td><code class="m">${esc((c.domains || []).join(", ")) || "—"}</code></td>
+        <td>${esc(c.country || "—")}</td>
+        <td><code class="m">${esc(c.crm_account_id || "—")}</code></td>
+        <td>${esc(c.relationship)}</td>
+      </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+document.getElementById("tabbar").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  for (const b of document.querySelectorAll("#tabbar button"))
+    b.classList.toggle("active", b === btn);
+  for (const name of ["resolutions", "signals", "companies"])
+    document.getElementById("tab-" + name).hidden = name !== btn.dataset.tab;
+});
+
+async function getJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
+  return res.json();
+}
+
+(async function init() {
+  try {
+    const [stats, leads, resolutions, signals, companies] = await Promise.all([
+      getJSON("/stats"), getJSON("/leads"), getJSON("/resolutions"),
+      getJSON("/signals"), getJSON("/companies"),
+    ]);
+    const companyById = Object.fromEntries(companies.map((c) => [c.id, c.name]));
+    renderTiles(stats);
+    renderLeads(leads);
+    renderResolutions(resolutions, companyById);
+    renderSignals(signals);
+    renderCompanies(companies);
+    document.getElementById("tiles").hidden = false;
+    document.getElementById("leads-section").hidden = false;
+    document.getElementById("detail-section").hidden = false;
+    document.getElementById("meta").textContent =
+      `${leads.length} qualified lead${leads.length === 1 ? "" : "s"}`;
+  } catch (err) {
+    document.getElementById("empty").hidden = false;
+    if (err.status !== 409) {
+      document.querySelector("#empty p").textContent = "Could not load data: " + err.message;
+    }
+  }
+})();
+</script>
+</body>
+</html>

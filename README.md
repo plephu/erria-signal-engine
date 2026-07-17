@@ -36,7 +36,8 @@ python -m erria_signal.pipeline
 
 # Browse the results
 uvicorn erria_signal.api:app
-# -> http://127.0.0.1:8000/docs   (/leads, /resolutions, /signals, /stats)
+# -> http://127.0.0.1:8000/       demo dashboard (leads, ER audit trail, signals)
+# -> http://127.0.0.1:8000/docs   raw JSON API (/leads, /resolutions, /signals, /stats)
 
 # Tests (22, run fully offline)
 python -m pytest -q
@@ -105,7 +106,8 @@ src/erria_signal/
   llm.py           # Claude backend + offline mock behind one interface
   pipeline.py      # orchestrator + CLI
   store.py         # SQLite persistence (audit trail included)
-  api.py           # FastAPI read API
+  api.py           # FastAPI read API + demo dashboard
+  static/          # single-file dashboard (vanilla HTML/JS, no build step)
 data/samples/      # realistic fixtures shaped like the real payloads
 docs/SYSTEM_DESIGN.md
 tests/             # 22 offline tests
