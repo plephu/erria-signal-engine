@@ -1,0 +1,56 @@
+from erria_signal.store import Store
+
+
+def test_pipeline_produces_expected_leads(pipeline_db):
+    _, summary = pipeline_db
+    companies = {lead["company"] for lead in summary["leads"]}
+    assert "Baltic Bridge Shipping A/S" in companies
+    assert "Song Hong Container Lines" in companies
+    assert "Meridian Bulk Carriers Pte Ltd" in companies
+
+
+def test_crewing_lead_routes_to_mermaid(pipeline_db):
+    _, summary = pipeline_db
+    meridian = next(l for l in summary["leads"] if "Meridian" in l["company"])
+    assert meridian["business_unit"] == "Mermaid"
+
+
+def test_container_leads_route_to_ecs(pipeline_db):
+    _, summary = pipeline_db
+    baltic = next(l for l in summary["leads"] if "Baltic" in l["company"])
+    song_hong = next(l for l in summary["leads"] if "Song Hong" in l["company"])
+    assert baltic["business_unit"] == "ECS"
+    assert song_hong["business_unit"] == "ECS"
+
+
+def test_market_activity_without_private_signal_is_not_a_lead(pipeline_db):
+    """Pacific Star has a scheduled port call but no email/call signal —
+    assumption A7: public activity alone is context, not a lead."""
+    _, summary = pipeline_db
+    assert not any("Pacific Star" in l["company"] for l in summary["leads"])
+
+
+def test_leads_carry_cross_source_evidence(pipeline_db):
+    db_path, _ = pipeline_db
+    store = Store(db_path)
+    try:
+        baltic = next(l for l in store.leads() if "Baltic" in l["company_name"])
+        sources = {e["source"] for e in baltic["evidence"]}
+        # public market data + private documents + CRM context, joined by ER
+        assert {"market_data", "document", "crm"} <= sources
+    finally:
+        store.close()
+
+
+def test_resolution_audit_trail_persisted(pipeline_db):
+    db_path, _ = pipeline_db
+    store = Store(db_path)
+    try:
+        resolutions = store.resolutions()
+        assert resolutions, "every match decision must be auditable"
+        assert all(r["rationale"] for r in resolutions)
+        methods = {r["method"] for r in resolutions}
+        assert "exact_domain" in methods            # deterministic path used
+        assert methods & {"mock", "llm"}            # adjudication path used
+    finally:
+        store.close()

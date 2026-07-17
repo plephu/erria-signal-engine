@@ -1,0 +1,46 @@
+[
+  {
+    "event_id": "EVT-001",
+    "event_type": "port_call_scheduled",
+    "vessel_name": "Nordic Hav",
+    "vessel_imo": "9412345",
+    "operator": "Baltic Bridge Shipping A/S",
+    "port": "Cat Lai, Ho Chi Minh City",
+    "country": "VN",
+    "eta": "2026-08-05",
+    "details": "First call of new monthly SE Asia loop"
+  },
+  {
+    "event_id": "EVT-002",
+    "event_type": "vessel_acquired",
+    "vessel_name": "Coral Ridge",
+    "vessel_imo": "9538921",
+    "operator": "Meridian Bulk Carriers Pte Ltd",
+    "port": null,
+    "country": null,
+    "eta": null,
+    "details": "Second-hand handysize purchase; expected deployment SE Asia"
+  },
+  {
+    "event_id": "EVT-003",
+    "event_type": "port_call_scheduled",
+    "vessel_name": "Coral Ridge",
+    "vessel_imo": "9538921",
+    "operator": "Meridian Bulk Carriers Pte Ltd",
+    "port": "Hai Phong",
+    "country": "VN",
+    "eta": "2026-08-18",
+    "details": "Maiden call under new ownership"
+  },
+  {
+    "event_id": "EVT-004",
+    "event_type": "port_call_scheduled",
+    "vessel_name": "Pacific Dawn",
+    "vessel_imo": "9265432",
+    "operator": "Pacific Star Maritime Co",
+    "port": "Cai Mep",
+    "country": "VN",
+    "eta": "2026-07-25",
+    "details": "Regular transshipment call - no known private signal"
+  }
+]

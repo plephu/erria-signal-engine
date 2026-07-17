@@ -1,0 +1,50 @@
+[
+  {
+    "id": "EML-001",
+    "subject": "Reefer container repair - request for quotation",
+    "receivedDateTime": "2026-07-08T03:41:00Z",
+    "conversationId": "conv-8811",
+    "from": {
+      "emailAddress": { "name": "Nguyen Thi Lan", "address": "ops@songhonglines.vn" }
+    },
+    "toRecipients": [
+      { "emailAddress": { "name": "ECS Sales", "address": "sales@erria-ecs.example" } }
+    ],
+    "body": {
+      "contentType": "text",
+      "content": "Dear ECS team,\n\nWe would like a quotation for repair and maintenance of approximately 40 reefer containers currently positioned near Cat Lai. Several units failed PTI and need urgent attention before the next sailing window.\n\nOur own depot is at full capacity this quarter, so we are also interested in short-term storage options.\n\nBest regards,\nNguyen Thi Lan\nOperations Manager\nSong Hong Container Lines JSC"
+    }
+  },
+  {
+    "id": "EML-002",
+    "subject": "Vietnam service - depot options in Ho Chi Minh City",
+    "receivedDateTime": "2026-07-11T09:15:00Z",
+    "conversationId": "conv-8904",
+    "from": {
+      "emailAddress": { "name": "Jonas Dahl", "address": "j.dahl@balticbridge.dk" }
+    },
+    "toRecipients": [
+      { "emailAddress": { "name": "ECS Sales", "address": "sales@erria-ecs.example" } }
+    ],
+    "body": {
+      "contentType": "html",
+      "content": "<p>Hello,</p><p>Baltic Bridge Shipping is expanding with a new service into Ho Chi Minh City from March. MV Nordic Hav will be calling Cat Lai monthly.</p><p>Frankly we are unhappy with our current provider in Haiphong and are reviewing options for container storage and repair in the south.</p><p>Could we set up a call next week?</p><p>Jonas Dahl<br/>Chartering &amp; Ops</p>"
+    }
+  },
+  {
+    "id": "EML-003",
+    "subject": "Weekly maritime market digest - Issue 214",
+    "receivedDateTime": "2026-07-14T06:00:00Z",
+    "conversationId": "conv-9001",
+    "from": {
+      "emailAddress": { "name": "MarineWire News", "address": "news@marinewire.example" }
+    },
+    "toRecipients": [
+      { "emailAddress": { "name": "ECS Sales", "address": "sales@erria-ecs.example" } }
+    ],
+    "body": {
+      "contentType": "text",
+      "content": "This week's stories from around the industry. Click through to read analyst commentary and interviews. Unsubscribe at any time."
+    }
+  }
+]
