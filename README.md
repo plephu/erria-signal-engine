@@ -39,7 +39,7 @@ uvicorn erria_signal.api:app
 # -> http://127.0.0.1:8000/       demo dashboard (leads, ER audit trail, signals)
 # -> http://127.0.0.1:8000/docs   raw JSON API (/leads, /resolutions, /signals, /stats)
 
-# Tests (22, run fully offline)
+# Tests (23, run fully offline)
 python -m pytest -q
 ```
 
@@ -110,5 +110,5 @@ src/erria_signal/
   static/          # single-file dashboard (vanilla HTML/JS, no build step)
 data/samples/      # realistic fixtures shaped like the real payloads
 docs/SYSTEM_DESIGN.md
-tests/             # 22 offline tests
+tests/             # 23 offline tests
 ```
