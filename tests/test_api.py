@@ -30,4 +30,4 @@ def test_dashboard_served_at_root():
     res = client.get("/")
     assert res.status_code == 200
     assert res.headers["content-type"].startswith("text/html")
-    assert "Erria Signal Engine" in res.text
+    assert "Mermaid Maritime Signal Engine" in res.text

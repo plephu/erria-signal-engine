@@ -39,7 +39,7 @@ RESOLVE_SCHEMA = {
 }
 
 RESOLVE_SYSTEM = """\
-You are the entity-resolution adjudicator for Erria, a Danish maritime group.
+You are the entity-resolution adjudicator for Mermaid Maritime, a Danish maritime group.
 You decide whether a company mention extracted from an email, CRM record or
 call transcript refers to one of the candidate companies from the canonical
 registry.

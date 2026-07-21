@@ -36,10 +36,11 @@ QUALIFY_SCHEMA = {
 }
 
 QUALIFY_SYSTEM = """\
-You qualify top-of-funnel leads for Erria, a Danish maritime group in Vietnam.
+You qualify top-of-funnel leads for Mermaid Maritime, a Danish maritime group
+in Vietnam.
 
 Business units and what they sell:
-- ECS (Erria Container Services): container depot, storage, repair &
+- ECS (Container Services): container depot, storage, repair &
   maintenance (incl. reefer), container sales/leasing — Ho Chi Minh City.
 - Mermaid Maritime Vietnam: ship management, crewing, marine services.
 

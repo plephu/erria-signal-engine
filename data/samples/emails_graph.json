@@ -8,7 +8,7 @@
       "emailAddress": { "name": "Nguyen Thi Lan", "address": "ops@songhonglines.vn" }
     },
     "toRecipients": [
-      { "emailAddress": { "name": "ECS Sales", "address": "sales@erria-ecs.example" } }
+      { "emailAddress": { "name": "ECS Sales", "address": "sales@mermaid-maritime-ecs.example" } }
     ],
     "body": {
       "contentType": "text",
@@ -24,7 +24,7 @@
       "emailAddress": { "name": "Jonas Dahl", "address": "j.dahl@balticbridge.dk" }
     },
     "toRecipients": [
-      { "emailAddress": { "name": "ECS Sales", "address": "sales@erria-ecs.example" } }
+      { "emailAddress": { "name": "ECS Sales", "address": "sales@mermaid-maritime-ecs.example" } }
     ],
     "body": {
       "contentType": "html",
@@ -40,7 +40,7 @@
       "emailAddress": { "name": "MarineWire News", "address": "news@marinewire.example" }
     },
     "toRecipients": [
-      { "emailAddress": { "name": "ECS Sales", "address": "sales@erria-ecs.example" } }
+      { "emailAddress": { "name": "ECS Sales", "address": "sales@mermaid-maritime-ecs.example" } }
     ],
     "body": {
       "contentType": "text",

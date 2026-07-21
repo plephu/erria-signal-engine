@@ -61,10 +61,10 @@ EXTRACT_SCHEMA = {
 }
 
 EXTRACT_SYSTEM = """\
-You extract sales-relevant information for Erria, a Danish maritime group
-operating in Vietnam through two business units:
+You extract sales-relevant information for Mermaid Maritime, a Danish maritime
+group operating in Vietnam through two business units:
 
-- ECS (Erria Container Services): container depot, storage, repair and
+- ECS (Container Services): container depot, storage, repair and
   maintenance (incl. reefer), container sales and leasing — Ho Chi Minh City.
 - Mermaid Maritime Vietnam: ship management, crewing, marine services and
   vessel repair support.
@@ -81,7 +81,7 @@ Rules:
 - Newsletters, marketing blasts and generic industry news contain no
   signals; return empty lists rather than inventing weak ones.
 - `confidence` reflects how clearly the text expresses buying intent for
-  Erria's services (0.0–1.0).
+  Mermaid Maritime's services (0.0–1.0).
 - Attach to each signal only the entities actually involved in it.
 """
 

@@ -5,10 +5,10 @@
     "occurred_at": "2026-07-10T08:30:00Z",
     "duration_minutes": 27,
     "turns": [
-      { "speaker": "Erria BD", "text": "Thanks for taking the time. You mentioned at the conference you are growing the Vietnam side of the business?" },
+      { "speaker": "Mermaid Maritime BD", "text": "Thanks for taking the time. You mentioned at the conference you are growing the Vietnam side of the business?" },
       { "speaker": "Prospect", "text": "Yes. Meridian Bulk Carriers just acquired a second-hand handysize, MV Coral Ridge, and she will trade Southeast Asia including Vietnamese ports from August." },
       { "speaker": "Prospect", "text": "Honestly our biggest headache is crewing. Finding qualified officers for the new tonnage is hard, and we are also considering outsourcing ship management for the Vietnam-flagged units." },
-      { "speaker": "Erria BD", "text": "That is exactly what Mermaid Maritime does. Let me put together a crewing proposal." }
+      { "speaker": "Mermaid Maritime BD", "text": "That is exactly what Mermaid Maritime does. Let me put together a crewing proposal." }
     ]
   },
   {
@@ -17,7 +17,7 @@
     "occurred_at": "2026-07-12T10:00:00Z",
     "duration_minutes": 14,
     "turns": [
-      { "speaker": "Erria BD", "text": "Following up on the email from Jonas about the new Ho Chi Minh City service." },
+      { "speaker": "Mermaid Maritime BD", "text": "Following up on the email from Jonas about the new Ho Chi Minh City service." },
       { "speaker": "Prospect", "text": "Right. BalticBridge Shipping needs a depot partner that can handle repair and maintenance plus about 300 TEU of storage from day one." },
       { "speaker": "Prospect", "text": "Timing matters - the first vessel arrives early August, so we need a quotation and site visit before end of July." }
     ]

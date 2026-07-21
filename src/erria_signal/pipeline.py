@@ -172,7 +172,7 @@ def run_pipeline(
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    parser = argparse.ArgumentParser(description="Run the Erria signal pipeline")
+    parser = argparse.ArgumentParser(description="Run the Mermaid Maritime signal pipeline")
     parser.add_argument("--data", type=Path, default=config.DEFAULT_DATA_DIR)
     parser.add_argument("--db", type=Path, default=config.DEFAULT_DB_PATH)
     parser.add_argument(

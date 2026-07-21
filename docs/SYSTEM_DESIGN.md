@@ -1,10 +1,10 @@
-# System Design Document — Erria Signal Engine
+# System Design Document — Mermaid Maritime Signal Engine
 
 **Status:** Proof of Concept · **Author:** Candidate work sample · **Date:** 2026-07-17
 
 ## 1. Purpose and scope
 
-Erria is building an AI-driven top-of-funnel sales engine: join purchased
+Mermaid Maritime is building an AI-driven top-of-funnel sales engine: join purchased
 maritime market data with the group's own emails, CRM knowledge and call
 transcripts to detect buying triggers and hand qualified leads to its
 business units (ECS — container services; Mermaid Maritime Vietnam — ship

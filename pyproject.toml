@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "erria-signal-engine"
 version = "0.1.0"
-description = "Proof of Concept: AI-driven top-of-funnel sales signal engine for the Erria group (ECS / Mermaid Maritime Vietnam)"
+description = "Proof of Concept: AI-driven top-of-funnel sales signal engine for the Mermaid Maritime group (ECS container services / Mermaid Maritime Vietnam)"
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=0.117.0",

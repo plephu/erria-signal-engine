@@ -1,6 +1,6 @@
-# Erria Signal Engine — Proof of Concept
+# Mermaid Maritime Signal Engine — Proof of Concept
 
-An **AI-driven top-of-funnel sales engine** PoC for the Erria group: it joins
+An **AI-driven top-of-funnel sales engine** PoC for the Mermaid Maritime group: it joins
 purchased maritime market data (vessels, companies, port calls) with the
 group's private relationship data (Microsoft Graph email, CRM exports,
 transcribed sales calls), detects buying triggers with Claude, and hands

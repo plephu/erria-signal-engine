@@ -15,7 +15,7 @@ from . import config
 from .store import Store
 
 app = FastAPI(
-    title="Erria Signal Engine (PoC)",
+    title="Mermaid Maritime Signal Engine (PoC)",
     description="Qualified top-of-funnel leads joined from group email, CRM, "
                 "call transcripts and purchased maritime market data.",
     version="0.1.0",
