@@ -37,7 +37,10 @@ def test_market_data_builds_vessel_registry():
     companies, vessels, events = load_market_data(
         DATA / "market_companies.json", DATA / "market_vessel_events.json"
     )
-    assert len(companies) == 3
-    assert len(events) == 4
+    assert len(companies) == 4
+    assert len(events) == 5
     imos = {v.imo for v in vessels}
     assert {"9412345", "9538921", "9265432"} <= imos
+    # two distinct look-alike companies share the tokens "Pacific Star"
+    names = {c.name for c in companies}
+    assert {"Pacific Star Maritime Co", "Pacific Star Shipping Pte Ltd"} <= names

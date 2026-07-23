@@ -49,3 +49,27 @@ def test_vessel_resolves_to_operator_company():
     assert res is not None
     assert res.canonical_company_id == "CMP-1"
     assert res.method == "exact_imo"
+
+
+def test_shared_generic_token_is_not_a_confident_match():
+    """Two distinct companies share the generic tokens 'Pacific Star'. An
+    ambiguous bare mention must NOT be auto-merged into either — blocking
+    shortlists both and adjudication returns 'uncertain' (A9: a wrong merge
+    poisons the graph; prefer human review over guessing)."""
+    registry = [
+        CanonicalCompany(id="CMP-2", name="Pacific Star Maritime Co", country="KR"),
+        CanonicalCompany(id="CMP-3", name="Pacific Star Shipping Pte Ltd", country="SG"),
+    ]
+    resolver = EntityResolver(MockBackend(), registry, [])
+
+    # blocking is recall-oriented: it surfaces BOTH look-alikes, not one.
+    cand_ids = {c.id for c, _ in candidates_for("Pacific Star", registry)}
+    assert cand_ids == {"CMP-2", "CMP-3"}
+
+    # the ambiguous mention is routed to review, never silently merged.
+    res = resolver.resolve_company("Pacific Star", "DOC-X")
+    assert res.verdict.value == "uncertain"
+
+    # the disambiguated full names still resolve deterministically and apart.
+    assert resolver.resolve_company("Pacific Star Maritime Co", "DOC-X").canonical_company_id == "CMP-2"
+    assert resolver.resolve_company("Pacific Star Shipping Pte Ltd", "DOC-X").canonical_company_id == "CMP-3"

@@ -128,7 +128,14 @@ Design properties:
   is queryable.
 - **Asymmetric error costs** — a false merge poisons the company graph; a
   missed merge only delays a lead. Hence the `uncertain` verdict + human
-  review route (A9) and a conservative match threshold in the mock.
+  review route (A9) and a conservative match threshold in the mock. The
+  sample data carries a deliberate near-collision: `Pacific Star Maritime
+  Co` (KR) and `Pacific Star Shipping Pte Ltd` (SG) are two distinct
+  entities sharing the generic tokens "Pacific Star". A market event
+  (EVT-005) whose feed reports the operator as the unqualified "Pacific
+  Star" resolves to `uncertain` — blocking shortlists both, adjudication
+  refuses to guess — and is visible at `/resolutions`, while the two full
+  names resolve deterministically and apart.
 - **Registry growth** — market-registry companies that normalize to an
   existing CRM account become aliases; genuinely new companies (Meridian)
   enter the registry so private signals can attach to them even before any

@@ -39,7 +39,7 @@ uvicorn erria_signal.api:app
 # -> http://127.0.0.1:8000/       demo dashboard (leads, ER audit trail, signals)
 # -> http://127.0.0.1:8000/docs   raw JSON API (/leads, /resolutions, /signals, /stats)
 
-# Tests (24, run fully offline)
+# Tests (25, run fully offline)
 python -m pytest -q
 ```
 
@@ -71,6 +71,14 @@ The sample data contains three deliberately messy, realistic threads:
 
 Negative cases: a newsletter email produces no signals, and a company with a
 port call but **no** private signal (Pacific Star) is deliberately not a lead.
+
+Entity-resolution edge case: the market feed also contains two distinct
+look-alike companies — `Pacific Star Maritime Co` (KR) and `Pacific Star
+Shipping Pte Ltd` (SG). A port-call event whose operator the feed reports as
+the bare, unqualified `Pacific Star` cannot be safely attributed to either;
+it resolves to **`uncertain`** (blocking shortlists both, adjudication
+refuses to guess) and is routed to human review rather than merged — visible
+at `/resolutions`. The two full names resolve deterministically and apart.
 
 ## Architecture (PoC)
 
@@ -110,5 +118,5 @@ src/erria_signal/
   static/          # single-file dashboard (vanilla HTML/JS, no build step)
 data/samples/      # realistic fixtures shaped like the real payloads
 docs/SYSTEM_DESIGN.md
-tests/             # 24 offline tests
+tests/             # 25 offline tests
 ```

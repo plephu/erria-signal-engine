@@ -42,5 +42,16 @@
     "country": "VN",
     "eta": "2026-07-25",
     "details": "Regular transshipment call - no known private signal"
+  },
+  {
+    "event_id": "EVT-005",
+    "event_type": "port_call_scheduled",
+    "vessel_name": "Star Voyager",
+    "vessel_imo": "9701244",
+    "operator": "Pacific Star",
+    "port": "Cai Mep",
+    "country": "VN",
+    "eta": "2026-08-11",
+    "details": "Operator reported by feed as unqualified 'Pacific Star' - ambiguous between two registry entities (KR Maritime Co vs SG Shipping Pte Ltd)"
   }
 ]

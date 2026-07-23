@@ -1,5 +1,6 @@
 [
   { "company_id": "MKT-C-01", "name": "Baltic Bridge Shipping A/S", "country": "DK", "fleet_size": 6 },
   { "company_id": "MKT-C-02", "name": "Meridian Bulk Carriers Pte Ltd", "country": "SG", "fleet_size": 11 },
-  { "company_id": "MKT-C-03", "name": "Pacific Star Maritime Co", "country": "KR", "fleet_size": 23 }
+  { "company_id": "MKT-C-03", "name": "Pacific Star Maritime Co", "country": "KR", "fleet_size": 23 },
+  { "company_id": "MKT-C-04", "name": "Pacific Star Shipping Pte Ltd", "country": "SG", "fleet_size": 4 }
 ]
