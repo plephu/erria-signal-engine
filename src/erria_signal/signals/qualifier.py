@@ -7,6 +7,7 @@ import json
 
 from ..llm import TASK_QUALIFY, LLMBackend
 from ..models import (
+    BusinessUnit,
     CanonicalCompany,
     Evidence,
     ExtractedSignal,
@@ -19,7 +20,7 @@ QUALIFY_SCHEMA = {
     "properties": {
         "is_qualified": {"type": "boolean"},
         "trigger_type": {"type": "string"},
-        "business_unit": {"type": "string", "enum": ["ECS", "Mermaid"]},
+        "business_unit": {"type": "string", "enum": [b.value for b in BusinessUnit]},
         "score": {"type": "integer"},
         "summary": {"type": "string"},
         "recommended_action": {"type": "string"},
@@ -43,6 +44,11 @@ Business units and what they sell:
 - ECS (Container Services): container depot, storage, repair &
   maintenance (incl. reefer), container sales/leasing — Ho Chi Minh City.
 - Mermaid Maritime Vietnam: ship management, crewing, marine services.
+- Offshore (Offshore & Renewables): offshore support vessels, subsea and
+  offshore-wind support, dry-docking and conversion project management.
+  Prefer this unit when the need is a docked/converted vessel, an offshore
+  or wind-farm project, or a specialist project scope rather than routine
+  container or crewing work.
 
 You receive, for one company: the relationship context from the CRM, the
 buying signals extracted from private data (emails, calls), and public

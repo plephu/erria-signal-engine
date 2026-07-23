@@ -32,7 +32,7 @@ assumption is documented and the code references them by ID.
 | **A2** | CRM data is available as **CSV exports** (accounts + contacts), not a live API. | The JD says "CRM exports". Contact email domains are folded into accounts to enable deterministic domain matching. |
 | **A3** | Call transcripts arrive **already transcribed and diarized** (speech-to-text is an upstream concern, listed as nice-to-have in the JD). | The transcript loader consumes speaker turns; an Azure AI Speech / Whisper stage slots in front without changing anything downstream. |
 | **A4** | Purchased market data provides (a) a **company registry** and (b) a **vessel event stream** (port calls, acquisitions) keyed by **IMO number**. | Modeled on Lloyd's List Intelligence / MarineTraffic-style feeds. IMO is the one globally reliable join key in maritime data — the design leans on it. |
-| **A5** | The two lead destinations are **ECS** and **Mermaid Maritime Vietnam**; routing granularity is business unit, not product line. | Five group companies exist; the JD names these two. Adding more BUs = extending one enum + the qualifier prompt. |
+| **A5** | The lead destinations are business units (**ECS**, **Mermaid Maritime Vietnam**, and **Offshore**); routing granularity is business unit, not product line. | Five group companies exist; the JD names ECS and Mermaid, Offshore was added as a worked example. Adding a BU = one `BusinessUnit` enum member + one qualifier prompt block (the schema derives its enum from the model, so there is a single source of truth). |
 | **A6** | A "buying trigger" requires **private signal** (email/call/CRM evidence of intent). | Prevents spamming sales with every port call. See A7. |
 | **A7** | **Public market activity alone is context, not a lead.** A company with a scheduled Vietnam port call but no private signal is not qualified (verified by test). In production this becomes a configurable "watchlist" tier instead of a hard drop. | Keeps precision high for a two-person team's credibility with sales; the data is retained so the rule can be relaxed later. |
 | **A8** | **Lead scoring blends four factors**: explicitness of intent, corroboration between private and public signal, existing relationship strength (dormant/active > cold), recency. Exact weights are the LLM's judgment guided by the prompt, not a hand-tuned formula. | LLM-first requirement; weights can later be constrained once a labeled outcome set exists (§11). |
@@ -140,8 +140,8 @@ Design properties:
 ## 6. Trigger detection and lead scoring
 
 Signals are typed (`rfq_intent`, `service_need`, `capacity_constraint`,
-`crewing_need`, `route_expansion`, `dissatisfaction_with_incumbent`) and
-grouped by resolved company. Qualification then joins them with the
+`crewing_need`, `route_expansion`, `dissatisfaction_with_incumbent`,
+`dry_docking_plan`) and grouped by resolved company. Qualification then joins them with the
 company's market events and CRM relationship, and the LLM decides trigger,
 business unit, score and recommended action (A8).
 

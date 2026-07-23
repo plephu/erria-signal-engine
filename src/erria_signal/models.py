@@ -87,6 +87,15 @@ class SignalType(str, Enum):
     CREWING_NEED = "crewing_need"
     ROUTE_EXPANSION = "route_expansion"
     DISSATISFACTION_WITH_INCUMBENT = "dissatisfaction_with_incumbent"
+    DRY_DOCKING_PLAN = "dry_docking_plan"
+
+
+class BusinessUnit(str, Enum):
+    """Lead destinations (A5). Adding a unit = one member + one prompt block."""
+
+    ECS = "ECS"
+    MERMAID = "Mermaid"
+    OFFSHORE = "Offshore"
 
 
 class ExtractedEntity(BaseModel):
@@ -145,7 +154,7 @@ class Lead(BaseModel):
     id: str
     company_id: str
     company_name: str
-    business_unit: str                    # ECS | Mermaid
+    business_unit: BusinessUnit
     trigger_type: str
     score: int = Field(ge=0, le=100)
     summary: str

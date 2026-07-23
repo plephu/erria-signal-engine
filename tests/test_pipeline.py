@@ -54,3 +54,22 @@ def test_resolution_audit_trail_persisted(pipeline_db):
         assert methods & {"mock", "llm"}            # adjudication path used
     finally:
         store.close()
+
+
+def test_dry_docking_signal_routes_to_offshore():
+    """New signal type + third business unit (A5 extension): a dry-docking
+    plan is an Offshore project scope, not container or crewing work."""
+    from erria_signal.llm import MockBackend
+    from erria_signal.models import BusinessUnit, CanonicalCompany, ExtractedSignal
+    from erria_signal.signals import qualify_company
+
+    company = CanonicalCompany(id="CMP-9", name="Nordfjord Offshore A/S", relationship="prospect")
+    signal = ExtractedSignal(
+        signal_type="dry_docking_plan",
+        summary="Planning a special survey and dry dock in Q1",
+        quote="We need a yard slot for dry-docking MV Fjord Star before her special survey.",
+        confidence=0.8,
+    )
+    lead = qualify_company(company, [("DOC-9", signal)], [], MockBackend(), lead_id="LEAD-900")
+    assert lead is not None
+    assert lead.business_unit == BusinessUnit.OFFSHORE

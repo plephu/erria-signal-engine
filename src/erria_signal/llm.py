@@ -118,6 +118,7 @@ _SIGNAL_KEYWORDS: list[tuple[str, list[str]]] = [
     ("crewing_need", ["crewing", "crew", "seafarer"]),
     ("route_expansion", ["new service", "expanding", "will be calling", "new route"]),
     ("dissatisfaction_with_incumbent", ["unhappy", "disappointed", "current provider", "switch"]),
+    ("dry_docking_plan", ["dry dock", "drydock", "dry-docking", "special survey", "conversion"]),
 ]
 
 
@@ -221,7 +222,10 @@ class MockBackend:
             score += 10
         score = min(score, 100)
 
-        if "crewing_need" in signal_types:
+        if "dry_docking_plan" in signal_types:
+            business_unit = "Offshore"
+            trigger = "dry_docking_project"
+        elif "crewing_need" in signal_types:
             business_unit = "Mermaid"
             trigger = "crewing_and_ship_management_demand"
         elif "rfq_intent" in signal_types:

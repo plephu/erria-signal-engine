@@ -159,7 +159,7 @@ def run_pipeline(
             {
                 "id": l.id,
                 "company": l.company_name,
-                "business_unit": l.business_unit,
+                "business_unit": l.business_unit.value,
                 "trigger": l.trigger_type,
                 "score": l.score,
             }
