@@ -39,22 +39,23 @@ uvicorn erria_signal.api:app
 # -> http://127.0.0.1:8000/       demo dashboard (leads, ER audit trail, signals)
 # -> http://127.0.0.1:8000/docs   raw JSON API (/leads, /resolutions, /signals, /stats)
 
-# Tests (25, run fully offline)
+# Tests (26, run fully offline)
 python -m pytest -q
 ```
 
 Expected mock output:
 
 ```
-qualified leads: 3
+qualified leads: 4
  - [100] Baltic Bridge Shipping A/S -> ECS (inbound_rfq)
  - [ 95] Song Hong Container Lines -> ECS (inbound_rfq)
  - [ 90] Meridian Bulk Carriers Pte Ltd -> Mermaid (crewing_and_ship_management_demand)
+ - [ 55] Nordfjord Offshore A/S -> Offshore (dry_docking_project)
 ```
 
 ## How the demo scenario works
 
-The sample data contains three deliberately messy, realistic threads:
+The sample data contains four deliberately messy, realistic threads:
 
 1. **Baltic Bridge Shipping** — appears as `Baltic Bridge Shipping A/S` (CRM),
    `Baltic Bridge Shipping` (email signature), `BalticBridge Shipping`
@@ -68,6 +69,11 @@ The sample data contains three deliberately messy, realistic threads:
 3. **Meridian Bulk Carriers** — not in the CRM at all. Known only from the
    market-data registry; a call transcript reveals a crewing pain point that
    corroborates the vessel-acquisition event → routed to **Mermaid**.
+4. **Nordfjord Offshore** — emails a `dry-docking` and `special survey`
+   request for `MV Fjord Star`. Resolved via sender domain; the new
+   `dry_docking_plan` signal routes it to the **Offshore** business unit —
+   a worked example of extending the pipeline with a new signal type and a
+   third business unit at once (see the `BusinessUnit` enum in `models.py`).
 
 Negative cases: a newsletter email produces no signals, and a company with a
 port call but **no** private signal (Pacific Star) is deliberately not a lead.
@@ -118,5 +124,5 @@ src/erria_signal/
   static/          # single-file dashboard (vanilla HTML/JS, no build step)
 data/samples/      # realistic fixtures shaped like the real payloads
 docs/SYSTEM_DESIGN.md
-tests/             # 25 offline tests
+tests/             # 26 offline tests
 ```

@@ -9,6 +9,16 @@ def test_pipeline_produces_expected_leads(pipeline_db):
     assert "Meridian Bulk Carriers Pte Ltd" in companies
 
 
+def test_dry_docking_email_produces_offshore_lead_end_to_end(pipeline_db):
+    """A5 extension, wired through the full demo: Nordfjord Offshore emails a
+    dry-docking + special-survey request; it resolves via sender domain and
+    qualifies to the third business unit (Offshore), not ECS or Mermaid."""
+    _, summary = pipeline_db
+    offshore = next(l for l in summary["leads"] if "Nordfjord" in l["company"])
+    assert offshore["business_unit"] == "Offshore"
+    assert offshore["trigger"] == "dry_docking_project"
+
+
 def test_crewing_lead_routes_to_mermaid(pipeline_db):
     _, summary = pipeline_db
     meridian = next(l for l in summary["leads"] if "Meridian" in l["company"])

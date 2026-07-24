@@ -22,7 +22,7 @@ def test_api_serves_pipeline_output(pipeline_db, monkeypatch):
     assert detail["evidence"]
 
     assert client.get("/leads/LEAD-999").status_code == 404
-    assert client.get("/stats").json()["documents"] == 5
+    assert client.get("/stats").json()["documents"] == 6
 
 
 def test_dashboard_served_at_root():

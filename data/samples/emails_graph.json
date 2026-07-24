@@ -46,5 +46,21 @@
       "contentType": "text",
       "content": "This week's stories from around the industry. Click through to read analyst commentary and interviews. Unsubscribe at any time."
     }
+  },
+  {
+    "id": "EML-004",
+    "subject": "Dry-docking and special survey - MV Fjord Star",
+    "receivedDateTime": "2026-07-16T13:20:00Z",
+    "conversationId": "conv-9107",
+    "from": {
+      "emailAddress": { "name": "Erik Sandvik", "address": "esandvik@nordfjordoffshore.no" }
+    },
+    "toRecipients": [
+      { "emailAddress": { "name": "Mermaid Sales", "address": "sales@mermaid-maritime.example" } }
+    ],
+    "body": {
+      "contentType": "text",
+      "content": "Dear Mermaid team,\n\nWe are planning the dry-docking and special survey of MV Fjord Star at a Southeast Asian yard in Q1, and are looking for a partner to manage the docking, class survey attendance and a partial conversion of her deck for offshore support work.\n\nWe would need marine project management on site throughout. Could we discuss scope and indicative timelines?\n\nBest regards,\nErik Sandvik\nTechnical Superintendent\nNordfjord Offshore A/S"
+    }
   }
 ]

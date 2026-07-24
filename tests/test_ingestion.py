@@ -7,7 +7,7 @@ DATA = Path(__file__).resolve().parents[1] / "data" / "samples"
 
 def test_emails_normalize_graph_shape():
     docs = load_emails(DATA / "emails_graph.json")
-    assert len(docs) == 3
+    assert len(docs) == 4
     rfq = next(d for d in docs if d.id == "EML-001")
     assert rfq.sender == "ops@songhonglines.vn"
     assert "reefer containers" in rfq.body
