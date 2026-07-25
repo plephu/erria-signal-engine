@@ -18,7 +18,7 @@ parts that are hard to retrofit later: the LLM task contracts, the entity
 resolution design, the audit trail, and testability without credentials.
 
 Out of scope for the PoC (covered in §8–§12 as production design): real
-connectors, EU cloud deployment, vector retrieval, speech-to-text,
+connectors, EU cloud deployment, vector retrieval / RAG, speech-to-text,
 human-review UI.
 
 ## 2. Assumptions
@@ -143,6 +143,13 @@ Design properties:
 - **Caching** — resolution decisions are cached per normalized mention within
   a run; in production this becomes a persistent decision store so the same
   alias is never adjudicated twice.
+- **Semantic blocking at scale** — rung 4's candidate generation upgrades from
+  token/character similarity to embedding k-NN (§8 retrieval layer), so
+  variants that share no characters — mis-transcribed, translated or
+  abbreviated names — still surface as candidates. The LLM adjudication and the
+  `uncertain` route are unchanged: this only raises shortlist recall, it never
+  auto-merges. Near-collisions like the two "Pacific Star" entities are pushed
+  *into* the shortlist for the model to keep apart, not merged by similarity.
 
 ## 6. Trigger detection and lead scoring
 
@@ -157,6 +164,15 @@ document quotes, CRM context — so a salesperson (and later, an eval harness)
 can verify the trigger in one glance. The Baltic Bridge lead in the demo
 cites an email, a call, a port-call event and the CRM prospect record.
 
+At scale, qualification becomes **retrieval-augmented**: before scoring a
+company the pipeline pulls that company's most relevant historical documents
+and signals from the vector store (§8) and adds them to the qualify prompt with
+citations — answering the JD's "what else do we know about this company?"
+without every relevant fact having to sit in the current batch. Retrieved
+chunks keep their `document_id`, so they extend the same evidence list rather
+than becoming unsourced context, and the model still owns the trigger / BU /
+score decision.
+
 ## 7. Data model
 
 Logical model (physical: SQLite in the PoC, Postgres in production):
@@ -168,6 +184,9 @@ Logical model (physical: SQLite in the PoC, Postgres in production):
 - `signals` — extracted buying signals with evidence quotes (FK → documents)
 - `resolutions` — the ER audit trail (FK → documents/companies)
 - `leads` — scored output with the full evidence list
+- `embeddings` — vectors of documents/signals and normalized company names for
+  retrieval (FK → source row; `embedding_model_version`; EU-resident, cascades
+  on deletion). PoC has none; production adds this via `pgvector` (§8).
 
 ## 8. Production architecture (EU)
 
@@ -184,7 +203,8 @@ flowchart LR
         end
         Q[Queue - Service Bus]
         W[Pipeline workers - Container Apps jobs]
-        PG[(Azure PostgreSQL - Flexible Server)]
+        PG[(Azure PostgreSQL + pgvector - Flexible Server)]
+        EMB[Embedding API - Azure OpenAI / multilingual]
         KV[Key Vault]
         API[Lead API + review UI - Container Apps]
         MON[Monitor / Log Analytics]
@@ -193,7 +213,8 @@ flowchart LR
     CRMOUT[CRM / sales inbox]
     ingestion --> Q --> W
     W <--> CL
-    W --> PG
+    W <--> EMB
+    W <--> PG
     API --> PG
     API --> CRMOUT
     KV -.secrets.-> W
@@ -223,6 +244,94 @@ AWS/GCP equivalents: SQS/PubSub, ECS/Cloud Run jobs, RDS/Cloud SQL,
 Secrets Manager — the design is provider-portable; A10 picks Azure for the
 Microsoft 365 gravity.
 
+### Speech-to-text (call transcription)
+
+The PoC assumes transcripts arrive already transcribed and diarized (A3); in
+production this is a real ingestion stage. The design intent is that **STT
+slots in front of the existing transcript loader without changing anything
+downstream** — the contract between the two is diarized-turns JSON, exactly
+the shape `load_transcripts` already consumes (`call_id`, `occurred_at`,
+`duration_minutes`, `turns: [{speaker, text, start, end}]`).
+
+```mermaid
+flowchart LR
+    AUD[Call audio - blob / recording API] --> STT[Azure AI Speech - batch transcription]
+    STT --> DIA[Diarization - speaker turns]
+    DIA --> J[Diarized-turns JSON - stable call_id]
+    J --> LT[load_transcripts - unchanged]
+    LT --> EX[extract - §4]
+```
+
+Key decisions:
+
+- **Backend.** **Azure AI Speech batch transcription** is the default — it fits
+  the Microsoft 365 / Azure gravity (A10), does speaker diarization in one
+  service, and keeps audio in-region. The portable alternative is **Whisper**
+  (self-hosted) for transcription plus **`pyannote.audio`** for diarization.
+  Either way it sits behind **one class, exactly as `llm.py` isolates the Claude
+  backend** — swapping providers touches one file.
+- **Multilingual.** The corpus spans Vietnamese / Danish / English (same note as
+  the embedding backend in the retrieval layer), so the transcription model must
+  be multilingual and language-detected per call, not English-only.
+- **Timestamps are captured up front.** Each turn carries `start`/`end` even
+  though the current loader ignores them — this lets a lead's evidence quote
+  deep-link back to the exact audio offset when a salesperson verifies a trigger
+  (extends the §6 evidence list to the audio source).
+- **Transcription quality is an ER input, not just a transcript concern.** Company
+  names spoken over a phone line come through mis-spelled — the design's worked
+  example is `BalticBridge Shipping` (§5). This is precisely why rung 4 of the
+  resolution ladder upgrades to **semantic blocking** (§5, retrieval layer) and
+  why the `uncertain` route (A9) exists: STT noise surfaces as a resolution
+  problem, and the pipeline is already built to absorb it rather than to trust a
+  clean string match.
+- **Idempotency & replay.** The stage emits a stable `call_id`; downstream stages
+  upsert, so re-transcribing a call (e.g. after a model upgrade) is a safe
+  backfill — mirroring the idempotency discipline above. Each transcript records
+  the STT `model_version`, matching the `model_id` / `prompt_version` attribution
+  pattern.
+- **GDPR.** Raw call audio is personal data of both employees and counterparties
+  (§9): it is EU-resident, access is restricted to data engineering, and it gets
+  its own retention clock (shorter than the derived transcript — the audio is the
+  most sensitive artifact and the least reused once turns exist).
+- **Evaluation.** STT quality feeds the §11 eval suite: word error rate and
+  diarization error rate on a labeled call set, plus the end-to-end effect on
+  extraction precision — a transcript is only "good enough" when the signals
+  extracted from it match the signals a human hears.
+
+### Retrieval layer (vector store & RAG)
+
+Three points in the pipeline gain from semantic retrieval once data volume
+grows. The invariant across all three: **retrieval widens what the model sees;
+it never makes the final merge or qualify decision.** This keeps the LLM-first,
+deterministic-where-cheap discipline of §4 intact — RAG enters only where the
+value is *judgment over more context*, never where an exact key (domain, IMO,
+normalized name) already answers deterministically.
+
+| Where | What retrieval adds | Guardrail |
+|---|---|---|
+| `resolve` (§5, rung 4) | **Semantic blocking** — ANN k-NN over normalized company-name embeddings recalls variants that share no characters (transcription errors, translations, abbreviations) that token/char similarity misses. | Only expands the shortlist; LLM adjudication + `uncertain` (A9) still decide. The "Pacific Star" near-collision is pushed *into* the shortlist, never merged by similarity. |
+| `qualify` (§6) | **RAG context** — retrieve top-k historical documents/signals about the company being scored and add them, with citations, to the qualify prompt ("what else do we know about this company?"). | Each retrieved chunk carries its `document_id`, so it lands in the lead's evidence list — no unsourced context. |
+| `extract` | **Few-shot retrieval** — once a golden set exists (§11), retrieve the most similar labeled extractions as in-context examples for unusual documents. | Examples only; the JSON-schema-enforced output contract is unchanged. |
+
+Infrastructure decisions:
+
+- **Store.** `pgvector` on the same Azure PostgreSQL Flexible Server — vectors
+  live beside the rows they describe, with no new datastore to operate. A
+  dedicated engine (Azure AI Search, Qdrant) is justified only past ~10M
+  vectors or when hybrid lexical+vector ranking is needed.
+- **Embedding backend.** Anthropic exposes no embedding endpoint, so embeddings
+  come from a separate model (Azure OpenAI `text-embedding-3`, or a multilingual
+  model — the corpus spans Vietnamese / Danish / English). It sits behind **one
+  class, exactly as `llm.py` isolates the Claude backend**; swapping providers
+  touches one file.
+- **Indexing.** Embedding runs as a Container Apps worker off the same Service
+  Bus queue — idempotent and replayable via stable source ids. Re-embedding on
+  a model change is a backfill job. Each vector stores `embedding_model_version`
+  for attribution, mirroring the `model_id` / `prompt_version` discipline above.
+- **Retrieval quality is evaluated, not assumed.** Retrieval hit-rate and the
+  end-to-end effect on ER recall and lead precision go into the §11 eval suite
+  before RAG is trusted in the qualify path.
+
 ## 9. Security & GDPR
 
 Emails and transcripts are personal data of employees and counterparties;
@@ -245,6 +354,9 @@ leverage:
    sales trust.
 5. **Data-subject requests** — deletion cascades from `documents` via FKs;
    canonical companies (legal entities) survive personal-data deletion.
+   Embeddings (§8 retrieval layer) are personal data too: they are EU-resident
+   and cascade with their source row, so an erased document leaves no vector
+   behind.
 6. **Secrets hygiene** — no keys in code or prompts; `.env` is git-ignored;
    the PoC reads `ANTHROPIC_API_KEY` from the environment only.
 
@@ -258,6 +370,9 @@ leverage:
 - **Model tiering** only after evals (A11): if Haiku matches Opus on the
   extraction golden set, tier extraction down; keep the highest-capability
   model on resolution adjudication, where errors compound.
+- **Embeddings** (§8 retrieval layer) are cheap relative to generation and are
+  cached by `(source_id, embedding_model_version)`, so re-embedding happens only
+  on a model change — the retrieval layer adds context without adding LLM spend.
 
 ## 11. Evaluation strategy
 
@@ -278,8 +393,11 @@ The pipeline is only trustworthy if measured:
 1. Real connectors: Graph delta sync, market-data API client, CRM export automation.
 2. Human review UI for `uncertain` resolutions and lead accept/reject (the A9 route).
 3. Persistent ER decision store + company graph (mention → alias → entity history).
-4. Speech-to-text stage (Azure AI Speech) in front of the transcript loader (A3).
-5. Vector store over documents/signals for retrieval-augmented qualification
-   ("what else do we know about this company?") — nice-to-have per JD.
+4. Speech-to-text stage (Azure AI Speech) in front of the transcript loader (§8, A3).
+5. Retrieval layer (§8): a `pgvector` store powering, in this order, **semantic
+   blocking** for ER (§5), **retrieval-augmented qualification** (§6 — the JD's
+   "what else do we know about this company?"), and **few-shot retrieval** for
+   extraction. Semantic blocking ships first (it directly lifts ER recall, §11);
+   RAG qualify follows once the embedding backend and eval hooks are in place.
 6. Eval harness + golden sets (§11); then model tiering (A11).
 7. Lead delivery integration (CRM task creation / Teams notification).
